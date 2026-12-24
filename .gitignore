@@ -1,11 +1,10 @@
 .venv/
 __pycache__/
 *.pyc
-*.db
-*.db-shm
-*.db-wal
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+*.db
+*.sqlite3
 storage_data/
-web_frontend/node_modules/
-web_frontend/.next/
-*.log

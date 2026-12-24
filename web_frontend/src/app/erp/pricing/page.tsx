@@ -705,71 +705,35 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gap: 12 }}>
-              <div style={{ gridColumn: "span 12", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", padding: "8px 12px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10, fontSize: 12 }}>
-                <span>
-                  ۱. کد سفارش یکتا (ثابت در همه داشبوردها):{" "}
-                  <b>{editingOrder ? editingOrder.order_number : "تخصیص خودکار سیستم (ORD-...)"}</b>
-                </span>
-                <span style={{ color: "var(--muted)" }}>|</span>
-                <span>
-                  ۲. کد سفارش مشتری (۲ قسمتی):{" "}
-                  <code style={{ fontWeight: 800, color: "var(--lapis)" }}>
-                    {(() => {
-                      const idx = selectedCustomerId ? customers.findIndex((c) => c.id === selectedCustomerId) + 1 : 0;
-                      const custPart = idx > 0 ? `C${String(idx).padStart(3, "0")}` : "C---";
-                      const modePart = orderMode.includes("با تغییر") ? "C" : orderMode.includes("تکراری") ? "R" : "N";
-                      return editingOrder && (editingOrder.order_form_details as any)?.custom_order_code
-                        ? String((editingOrder.order_form_details as any).custom_order_code)
-                        : `${custPart}-${modePart}#`;
-                    })()}
-                  </code>
-                </span>
-              </div>
-              <div style={{ gridColumn: "span 3" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, alignItems: "end" }}>
+              <div>
                 <label>سفارش گیرنده:</label>
-                <input value={orderTaker} onChange={(e) => setOrderTaker(e.target.value)} style={{ fontSize: 12 }} />
+                <input value={orderTaker} onChange={(e) => setOrderTaker(e.target.value)} style={{ fontSize: 12.5 }} />
               </div>
-              <div style={{ position: "relative", gridColumn: "span 5" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 4 }}>
+              <div style={{ position: "relative" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 6 }}>
                   <label style={{ marginBottom: 0 }}>نام شرکت: *</label>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    {selectedCustomerId && (
-                      <span
-                        style={{
-                          fontSize: "0.7rem",
-                          padding: "1px 6px",
-                          borderRadius: 999,
-                          background: "rgba(34,197,94,0.16)",
-                          color: "#15803d",
-                          fontWeight: 600,
-                        }}
-                      >
-                        مشتری ثبت‌شده
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNewCustCompany(customerName.trim());
-                        setCustomerModalOpen(true);
-                      }}
-                      style={{
-                        border: "none",
-                        background: "transparent",
-                        color: "var(--accent)",
-                        fontSize: "0.75rem",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 3,
-                        padding: 0,
-                      }}
-                    >
-                      <UserPlus size={12} /> ثبت مشتری جدید
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewCustCompany(customerName.trim());
+                      setCustomerModalOpen(true);
+                    }}
+                    style={{
+                      border: "none",
+                      background: "transparent",
+                      color: "var(--lapis)",
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 3,
+                      padding: 0,
+                    }}
+                  >
+                    <UserPlus size={12} /> مشتری جدید
+                  </button>
                 </div>
                 <div style={{ position: "relative" }}>
                   <input
@@ -781,8 +745,11 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                       setSelectedCustomerId(null);
                       setCustomerSearchOpen(true);
                     }}
-                    placeholder="حداقل ۳ کاراکتر برای جست‌وجو یا نام شرکت را وارد کنید"
-                    style={{ paddingLeft: 28 }}
+                    placeholder="نام شرکت مشتری..."
+                    style={{
+                      paddingLeft: 28,
+                      borderColor: selectedCustomerId ? "#16a34a" : undefined,
+                    }}
                   />
                   <Search
                     size={14}
@@ -872,7 +839,7 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                   </div>
                 )}
               </div>
-              <div style={{ gridColumn: "span 4" }}>
+              <div>
                 <label>نوع محصول:</label>
                 <select value={productCategory} onChange={(e) => setProductCategory(e.target.value)}>
                   <option value="رول چاپدار">رول - چاپدار</option>
@@ -883,25 +850,25 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                   <option value="لیبل حرارتی">لیبل - حرارتی</option>
                 </select>
               </div>
-              <div style={{ gridColumn: "span 7" }}>
+              <div style={{ gridColumn: "1 / -1" }}>
                 <label>نام محصول: *</label>
                 <input
                   value={productTitle}
                   onChange={(e) => setProductTitle(e.target.value)}
-                  placeholder="نام لیبل / محصول (مثلاً: برچسب سرم ۵۰۰ میلی‌لیتری داروسازی شهید قاضی)"
+                  placeholder="نام لیبل / محصول..."
                   style={{ fontWeight: 700 }}
                 />
               </div>
-              <div style={{ gridColumn: "span 5" }}>
+              <div>
                 <label>کد کالا مشتری:</label>
                 <input
                   value={customerItemCode}
                   onChange={(e) => setCustomerItemCode(e.target.value)}
-                  placeholder="کد کالا در سیستم مشتری (بزرگ‌تر برای خوانایی)"
+                  placeholder="کد کالا در سیستم مشتری"
                   style={{ fontWeight: 700 }}
                 />
               </div>
-              <div style={{ gridColumn: "span 6" }}>
+              <div>
                 <label>وضعیت سفارش:</label>
                 <select value={orderMode} onChange={(e) => setOrderMode(e.target.value)}>
                   <option value="جدید">جدید</option>
@@ -909,7 +876,7 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                   <option value="تکراری با تغییر">تکراری با تغییر</option>
                 </select>
               </div>
-              <div style={{ gridColumn: "span 6" }}>
+              <div>
                 <label>طراحی توسط مشتری:</label>
                 <select value={artworkSent ? "sent" : "not"} onChange={(e) => setArtworkSent(e.target.value === "sent")}>
                   <option value="not">ارسال نشده (طراحی آذر تایماز)</option>
@@ -1007,22 +974,31 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                 />
               </div>
               <div>
-                <label>فاصله مابین در طول سیلندر (حداقل ۳ میل):</label>
-                <input
-                  type="number"
-                  min={3}
-                  step={0.5}
-                  value={gapCylinderMm}
-                  onChange={(e) => setGapCylinderMm(Math.max(3, Number(e.target.value)))}
-                />
-                {activeCut && (
-                  <div style={{ fontSize: 11, color: "var(--turquoise)", fontWeight: 700, marginTop: 3 }}>
-                    فاصله واقعی روی سیلندر: {activeCut.actual_gap_around_mm} mm
-                  </div>
-                )}
+                <label>فاصله مابین در طول سیلندر (محاسبه خودکار):</label>
+                <div
+                  className="sub-panel"
+                  style={{
+                    minHeight: 42,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    fontWeight: 800,
+                    color: "var(--turquoise)",
+                    background: "#f0fdfa",
+                    borderColor: "var(--turquoise-border)",
+                  }}
+                  title="(اندازه سیلندر ÷ عدد چیدمان) - ابعاد واقعی"
+                >
+                  <span className="num">
+                    {activeCut ? activeCut.actual_gap_around_mm : gapCylinderMm} mm
+                  </span>
+                  <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
+                    خودکار (حداقل ۳mm)
+                  </span>
+                </div>
               </div>
               <div>
-                <label>فاصله مابین در عرض کاغذ (حداقل ۳ میل):</label>
+                <label>فاصله مابین در عرض کاغذ (mm):</label>
                 <input
                   type="number"
                   min={3}
@@ -1202,11 +1178,13 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                 </select>
               </div>
               <div>
-                <label>عرض کاغذ (رول مادر - mm):</label>
+                <label>عرض کاغذ (محاسبه خودکار / استاندارد):</label>
                 <select value={webWidthMode} onChange={(e) => setWebWidthMode(e.target.value)} style={{ background: "#ffffff" }}>
-                  <option value="AUTO">خودکار ({allocatedPaperWidthMm} mm)</option>
-                  {[160, 180, 200, 220, 250, 280, 300, 320, 330, 350, 380, 400, 420].map((w) => (
-                    <option key={w} value={String(w)}>عرض {w} میلی‌متر</option>
+                  <option value="AUTO">خودکار محاسبه‌شده ({allocatedPaperWidthMm} mm)</option>
+                  {[170, 204, 255, 285, 340].map((w) => (
+                    <option key={w} value={String(w)}>
+                      عرض {w} میلی‌متر {w === 285 ? "(حداکثر ۶ و ۱۰ رنگ)" : "(برش استاندارد)"}
+                    </option>
                   ))}
                   <option value="CUSTOM">عرض دلخواه...</option>
                 </select>
