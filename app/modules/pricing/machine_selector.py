@@ -168,19 +168,20 @@ def recommend_machine_and_material(
         best_web: tuple[int, int, Decimal, int] | None = None  # (-across, not_std, trim_pct, chosen_w)
 
         if candidate_web_widths_mm:
-            # Manual web width override selected by user (with -1mm tolerance)
+            # Manual web width override selected by user (with -1mm tolerance against (width+gap)*across + nilpeter_extra)
             for raw_w in sorted(set(candidate_web_widths_mm)):
                 if raw_w > max_web:
                     continue
                 usable = Decimal(raw_w) - nilpeter_extra
-                if usable < label_width_mm - Decimal("1"):
+                if usable < unit_across - Decimal("1"):
                     continue
-                across = int(((usable + gap_across_mm + Decimal("1")) / unit_across).to_integral_value(rounding=ROUND_FLOOR))
+                across = int(((usable + Decimal("1")) / unit_across).to_integral_value(rounding=ROUND_FLOOR))
                 if across < 1:
                     continue
-                used_w = Decimal(across) * label_width_mm + Decimal(max(0, across - 1)) * gap_across_mm
-                if used_w - Decimal("1") > Decimal(raw_w):
+                needed_w = Decimal(across) * unit_across + nilpeter_extra
+                if Decimal(raw_w) < needed_w - Decimal("1"):
                     continue
+                used_w = Decimal(across) * label_width_mm + Decimal(max(0, across - 1)) * gap_across_mm
                 trim_pct = max(Decimal("0"), ((Decimal(raw_w) - used_w) / Decimal(raw_w)) * hundred)
                 not_std = 0 if raw_w in STANDARD_SLITTING_WIDTHS_MM else 1
                 key = (-across, not_std, trim_pct, raw_w)
@@ -189,11 +190,10 @@ def recommend_machine_and_material(
         else:
             max_possible_across = int(((Decimal(max_web) + Decimal("1")) / unit_across).to_integral_value(rounding=ROUND_FLOOR)) + 1
             for across in range(1, max(2, max_possible_across + 1)):
-                calc_w = (label_width_mm + gap_across_mm) * Decimal(across) + nilpeter_extra
+                calc_w = unit_across * Decimal(across) + nilpeter_extra
                 if calc_w - Decimal("1") > Decimal(max_web):
                     continue
 
-                min_needed_w = Decimal(across) * label_width_mm + Decimal(max(0, across - 1)) * gap_across_mm
                 # Check if within 10mm (1cm) of a standard slitting width (170, 204, 255, 340), allowing -1mm tolerance
                 snapped_std: int | None = None
                 best_diff = Decimal("999")
@@ -201,7 +201,7 @@ def recommend_machine_and_material(
                     if sw > max_web:
                         continue
                     diff = abs(Decimal(sw) - calc_w)
-                    if diff <= Decimal("10") and Decimal(sw) >= min_needed_w - Decimal("1"):
+                    if diff <= Decimal("10") and Decimal(sw) >= calc_w - Decimal("1"):
                         if diff < best_diff:
                             best_diff = diff
                             snapped_std = sw
