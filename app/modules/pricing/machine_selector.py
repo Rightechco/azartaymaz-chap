@@ -264,15 +264,14 @@ def recommend_machine_and_material(
             qty_avail = int(cyl["qty"])
             distortion = Decimal(str(cyl["distortion_pct"]))
 
-            # Cylinder length can be calculated with up to 3mm less tolerance
-            around_count = int((circ / label_length_mm).to_integral_value(rounding=ROUND_FLOOR))
+            # Cylinder length: enforce minimum 3mm gap between labels
+            around_count = int((circ / unit_around).to_integral_value(rounding=ROUND_FLOOR))
             if around_count < 1:
                 continue
 
             effective_pitch_mm = circ / Decimal(around_count)
             actual_gap_around_mm = effective_pitch_mm - label_length_mm
-            # Allow up to 3mm less (i.e. actual_gap >= 0 instead of strictly >= 3)
-            if actual_gap_around_mm < Decimal("0"):
+            if actual_gap_around_mm < Decimal("3"):
                 continue
 
             used_around = Decimal(around_count) * unit_around

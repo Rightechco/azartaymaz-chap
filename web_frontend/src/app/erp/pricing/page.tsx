@@ -910,7 +910,7 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
               <span className="badge turquoise">محاسبه خودکار دستگاه</span>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))", gap: 12, alignItems: "end" }}>
               <div>
                 <label>نوع متریال:</label>
                 <select value={materialType} onChange={(e) => setMaterialType(e.target.value)}>
@@ -969,7 +969,7 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
 
               {/* ابعاد دقیقاً با عنوان فرم اصلی: طول سیلندر و عرض کاغذ */}
               <div>
-                <label style={{ color: "var(--lapis)" }}>ابعاد — طول سیلندر (mm): *</label>
+                <label style={{ color: "var(--lapis)" }}>طول سیلندر (mm): *</label>
                 <input
                   type="number"
                   min={5}
@@ -979,7 +979,7 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                 />
               </div>
               <div>
-                <label style={{ color: "var(--lapis)" }}>ابعاد — عرض کاغذ (mm): *</label>
+                <label style={{ color: "var(--lapis)" }}>عرض کاغذ (mm): *</label>
                 <input
                   type="number"
                   min={5}
@@ -989,31 +989,32 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                 />
               </div>
               <div>
-                <label>فاصله مابین در طول سیلندر (محاسبه خودکار):</label>
+                <label>فاصله در طول سیلندر (خودکار):</label>
                 <div
-                  className="sub-panel"
                   style={{
-                    minHeight: 42,
+                    height: 42,
+                    padding: "0 12px",
+                    borderRadius: 10,
+                    border: "1.5px solid var(--turquoise-border)",
+                    background: "linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    fontWeight: 800,
-                    color: "var(--turquoise)",
-                    background: "#f0fdfa",
-                    borderColor: "var(--turquoise-border)",
+                    gap: 8,
+                    whiteSpace: "nowrap",
                   }}
                   title="(اندازه سیلندر ÷ عدد چیدمان) - ابعاد واقعی"
                 >
-                  <span className="num">
+                  <span className="num" dir="ltr" style={{ fontWeight: 900, fontSize: 13.5, color: "#0f766e" }}>
                     {activeCut ? activeCut.actual_gap_around_mm : gapCylinderMm} mm
                   </span>
-                  <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
-                    خودکار (حداقل ۳mm)
+                  <span style={{ fontSize: 11, color: "#0d9488", fontWeight: 700 }}>
+                    حداقل ۳mm
                   </span>
                 </div>
               </div>
               <div>
-                <label>فاصله مابین در عرض کاغذ (mm):</label>
+                <label>فاصله در عرض کاغذ (mm):</label>
                 <input
                   type="number"
                   min={3}
@@ -1021,6 +1022,33 @@ function AzarTaimazOrderFormView({ user }: { user: UserSummary }) {
                   value={gapPaperMm}
                   onChange={(e) => setGapPaperMm(Math.max(3, Number(e.target.value)))}
                 />
+              </div>
+              <div style={{ gridColumn: "span 2" }}>
+                <label>خلاصه چیدمان محاسبه‌شده:</label>
+                <div
+                  style={{
+                    height: 42,
+                    padding: "0 14px",
+                    borderRadius: 10,
+                    border: "1px solid #cbd5e1",
+                    background: "#f8fafc",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: "var(--ink)",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <span>
+                    چیدمان: <b style={{ color: "var(--lapis)" }}>{impositionAround} در طول × {impositionAcross} در عرض</b>
+                  </span>
+                  <span>
+                    عرض رول: <b style={{ color: "#0f766e" }}>{allocatedPaperWidthMm} mm</b>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
