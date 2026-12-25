@@ -80,6 +80,32 @@ AZAR_TAIMAZ_MACHINES_CATALOG: list[dict[str, Any]] = [
             {"teeth": 110, "qty": 6, "circumference_mm": 349.25, "distortion_pct": -6.5},
         ],
     },
+    {
+        "code": "HONTEC-460-10UNIT",
+        "name": "دستگاه هانتک (HONTEC-460-10UNIT) ۱۰ رنگ",
+        "machine_type": "FLEXO_PRESS",
+        "max_web_width_mm": 460,
+        "color_stations": 10,
+        "setup_waste_base_meters": Decimal("0"),
+        "setup_waste_per_color_meters": Decimal("0"),
+        "running_waste_pct": Decimal("5.0"),
+        "hourly_overhead_cost_irr": Decimal("4600000"),
+        "cylinder_specs": [
+            {"teeth": 64, "qty": 10, "circumference_mm": 203.2, "distortion_pct": -5.98},
+            {"teeth": 71, "qty": 10, "circumference_mm": 225.425, "distortion_pct": -5.98},
+            {"teeth": 78, "qty": 10, "circumference_mm": 247.65, "distortion_pct": -5.98},
+            {"teeth": 84, "qty": 10, "circumference_mm": 266.7, "distortion_pct": -5.98},
+            {"teeth": 90, "qty": 10, "circumference_mm": 285.75, "distortion_pct": -5.98},
+            {"teeth": 93, "qty": 10, "circumference_mm": 295.275, "distortion_pct": -5.98},
+            {"teeth": 98, "qty": 10, "circumference_mm": 311.15, "distortion_pct": -5.98},
+            {"teeth": 104, "qty": 10, "circumference_mm": 330.2, "distortion_pct": -5.98},
+            {"teeth": 109, "qty": 10, "circumference_mm": 346.075, "distortion_pct": -5.98},
+            {"teeth": 116, "qty": 10, "circumference_mm": 368.3, "distortion_pct": -5.98},
+            {"teeth": 120, "qty": 10, "circumference_mm": 381.0, "distortion_pct": -5.98},
+            {"teeth": 122, "qty": 10, "circumference_mm": 387.35, "distortion_pct": -5.98},
+            {"teeth": 140, "qty": 10, "circumference_mm": 444.5, "distortion_pct": -5.98},
+        ],
+    },
 ]
 
 STANDARD_SLITTING_WIDTHS_MM = [170, 204, 255, 340]
@@ -155,8 +181,14 @@ def recommend_machine_and_material(
             continue
         m_code = str(m["code"]).upper()
         is_nilpeter = "NILPETER" in m_code
-        # Enforce handwritten max paper widths: Nilpeter 340mm, Tesflex/ZBS 285mm
-        max_web = 340 if is_nilpeter else min(int(m["max_web_width_mm"]), 285)
+        is_hontec = "HONTEC" in m_code
+        # Enforce max paper widths: Nilpeter 340mm, Hontec 460mm, Tesflex/ZBS 285mm
+        if is_nilpeter:
+            max_web = 340
+        elif is_hontec:
+            max_web = int(m.get("max_web_width_mm", 460))
+        else:
+            max_web = min(int(m["max_web_width_mm"]), 285)
         color_stations = int(m["color_stations"])
         # All waste (setup + errors + running) is unified in running_waste_pct per machine
         running_waste_pct = Decimal(str(m.get("running_waste_pct", 6.0 if is_nilpeter else 5.0)))

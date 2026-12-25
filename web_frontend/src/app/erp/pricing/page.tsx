@@ -77,6 +77,21 @@ const MACHINE_CYLINDERS: Record<string, { teeth: number; qty: number; circ: numb
     { teeth: 98, qty: 6, circ: 311.15, dist: -6.4 },
     { teeth: 110, qty: 6, circ: 349.25, dist: -6.5 },
   ],
+  "دستگاه هانتک (HONTEC-460-10UNIT) ۱۰ رنگ": [
+    { teeth: 64, qty: 10, circ: 203.2, dist: -5.98 },
+    { teeth: 71, qty: 10, circ: 225.425, dist: -5.98 },
+    { teeth: 78, qty: 10, circ: 247.65, dist: -5.98 },
+    { teeth: 84, qty: 10, circ: 266.7, dist: -5.98 },
+    { teeth: 90, qty: 10, circ: 285.75, dist: -5.98 },
+    { teeth: 93, qty: 10, circ: 295.275, dist: -5.98 },
+    { teeth: 98, qty: 10, circ: 311.15, dist: -5.98 },
+    { teeth: 104, qty: 10, circ: 330.2, dist: -5.98 },
+    { teeth: 109, qty: 10, circ: 346.075, dist: -5.98 },
+    { teeth: 116, qty: 10, circ: 368.3, dist: -5.98 },
+    { teeth: 120, qty: 10, circ: 381.0, dist: -5.98 },
+    { teeth: 122, qty: 10, circ: 387.35, dist: -5.98 },
+    { teeth: 140, qty: 10, circ: 444.5, dist: -5.98 },
+  ],
 };
 
 interface PricingModelPreset {

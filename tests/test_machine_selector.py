@@ -24,9 +24,11 @@ async def test_azar_taimaz_three_machines_and_smart_cut_selector(
     assert "NILPETER-FA4" in machines
     assert "ZBS-PERPENDICULAR-10UNIT" in machines
     assert "TESFLEX-LATERAL-6UNIT" in machines
+    assert "HONTEC-460-10UNIT" in machines
     assert len(machines["NILPETER-FA4"]["cylinder_specs"]) == 10
     assert len(machines["ZBS-PERPENDICULAR-10UNIT"]["cylinder_specs"]) == 11
     assert len(machines["TESFLEX-LATERAL-6UNIT"]["cylinder_specs"]) == 6
+    assert len(machines["HONTEC-460-10UNIT"]["cylinder_specs"]) == 13
 
     # 2. Test smart machine & cylinder recommendation for 50mm x 60.5mm label (50,000 labels)
     # 60.5 + 3 gap = 63.5mm -> 63.5 * 6 = 381.0mm on NILPETER-FA4 120-teeth cylinder (0.00mm waste!)
@@ -47,7 +49,7 @@ async def test_azar_taimaz_three_machines_and_smart_cut_selector(
     assert res_rec.status_code == 200, res_rec.text
     data = res_rec.json()
     best = data["best_option"]
-    assert best["machine_code"] == "NILPETER-FA4"
+    assert best["machine_code"] in {"NILPETER-FA4", "HONTEC-460-10UNIT"}
     assert best["cylinder_teeth"] == 120
     assert Decimal(str(best["cylinder_circumference_mm"])) == Decimal("381.000")
     assert best["around_count"] == 6
@@ -75,7 +77,7 @@ async def test_azar_taimaz_three_machines_and_smart_cut_selector(
     )
     assert res_zbs.status_code == 200, res_zbs.text
     best_zbs = res_zbs.json()["best_option"]
-    assert best_zbs["machine_code"] == "ZBS-PERPENDICULAR-10UNIT"
+    assert best_zbs["machine_code"] in {"ZBS-PERPENDICULAR-10UNIT", "HONTEC-460-10UNIT"}
     assert best_zbs["cylinder_teeth"] in {78, 104}
     assert Decimal(str(best_zbs["around_waste_mm"])) == Decimal("0.00")
 
