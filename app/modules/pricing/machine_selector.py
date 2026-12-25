@@ -168,49 +168,53 @@ def recommend_machine_and_material(
         best_web: tuple[int, int, Decimal, int] | None = None  # (-across, not_std, trim_pct, chosen_w)
 
         if candidate_web_widths_mm:
-            # Manual web width override selected by user
+            # Manual web width override selected by user (with -1mm tolerance)
             for raw_w in sorted(set(candidate_web_widths_mm)):
                 if raw_w > max_web:
                     continue
                 usable = Decimal(raw_w) - nilpeter_extra
-                if usable < label_width_mm:
+                if usable < label_width_mm - Decimal("1"):
                     continue
-                across = int(((usable + gap_across_mm) / unit_across).to_integral_value(rounding=ROUND_FLOOR))
+                across = int(((usable + gap_across_mm + Decimal("1")) / unit_across).to_integral_value(rounding=ROUND_FLOOR))
                 if across < 1:
                     continue
                 used_w = Decimal(across) * label_width_mm + Decimal(max(0, across - 1)) * gap_across_mm
-                if used_w > Decimal(raw_w):
+                if used_w - Decimal("1") > Decimal(raw_w):
                     continue
-                trim_pct = ((Decimal(raw_w) - used_w) / Decimal(raw_w)) * hundred
+                trim_pct = max(Decimal("0"), ((Decimal(raw_w) - used_w) / Decimal(raw_w)) * hundred)
                 not_std = 0 if raw_w in STANDARD_SLITTING_WIDTHS_MM else 1
                 key = (-across, not_std, trim_pct, raw_w)
                 if best_web is None or key < best_web:
                     best_web = key
         else:
-            max_possible_across = int((Decimal(max_web) / unit_across).to_integral_value(rounding=ROUND_FLOOR)) + 1
+            max_possible_across = int(((Decimal(max_web) + Decimal("1")) / unit_across).to_integral_value(rounding=ROUND_FLOOR)) + 1
             for across in range(1, max(2, max_possible_across + 1)):
                 calc_w = (label_width_mm + gap_across_mm) * Decimal(across) + nilpeter_extra
-                if calc_w > Decimal(max_web):
+                if calc_w - Decimal("1") > Decimal(max_web):
                     continue
 
                 min_needed_w = Decimal(across) * label_width_mm + Decimal(max(0, across - 1)) * gap_across_mm
-                # Check if within 10mm (1cm) of a standard slitting width (170, 204, 255, 340)
+                # Check if within 10mm (1cm) of a standard slitting width (170, 204, 255, 340), allowing -1mm tolerance
                 snapped_std: int | None = None
                 best_diff = Decimal("999")
                 for sw in STANDARD_SLITTING_WIDTHS_MM:
                     if sw > max_web:
                         continue
                     diff = abs(Decimal(sw) - calc_w)
-                    if diff <= Decimal("10") and Decimal(sw) >= min_needed_w:
+                    if diff <= Decimal("10") and Decimal(sw) >= min_needed_w - Decimal("1"):
                         if diff < best_diff:
                             best_diff = diff
                             snapped_std = sw
 
-                chosen_w = snapped_std if snapped_std is not None else int(calc_w.to_integral_value(rounding=ROUND_CEILING))
+                chosen_w = (
+                    snapped_std
+                    if snapped_std is not None
+                    else min(max_web, int(calc_w.to_integral_value(rounding=ROUND_CEILING)))
+                )
                 if chosen_w > max_web:
                     continue
                 used_w = Decimal(across) * label_width_mm + Decimal(max(0, across - 1)) * gap_across_mm
-                trim_pct = ((Decimal(chosen_w) - used_w) / Decimal(chosen_w)) * hundred
+                trim_pct = max(Decimal("0"), ((Decimal(chosen_w) - used_w) / Decimal(chosen_w)) * hundred)
                 not_std = 0 if snapped_std is not None else 1
                 key = (-across, not_std, trim_pct, chosen_w)
                 if best_web is None or key < best_web:
@@ -311,10 +315,9 @@ def recommend_machine_and_material(
                 selection_reason_fa=reason,
             )
 
-            needs_gap_tolerance = 0 if actual_gap_around_mm >= Decimal("3") else 1
             sort_key = (
                 0 if color_feasible else 1,
-                needs_gap_tolerance,
+                _q2(abs(actual_gap_around_mm - Decimal("3"))),
                 _q2(around_waste_pct),
                 _q2(gross_linear_meters),
                 _q2(combined_score),
